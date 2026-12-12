@@ -135,7 +135,7 @@ public class ObjectsApi {
     public Map<String,Object> overview(){
         var sizes=db.queryForMap("""
             select coalesce(sum(bytes),0) as logical,
-            coalesce((select sum(bytes) from (select distinct hash,bytes from parts p
+            coalesce((select sum(bytes) from (select distinct p.hash,p.bytes from parts p
             join uploads u on p.upload=u.id where version is not null) t),0) as stored
             from uploads where version is not null
             """);
