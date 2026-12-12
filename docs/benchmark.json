@@ -1,0 +1,17 @@
+{
+  "mib": 64,
+  "sha256": "6844e658e921a0587d605a13d4845aeb0f402f2415db5a69eb39d69e2b39c9f7",
+  "upload_mib_s": 33.86,
+  "dedup_upload_mib_s": 76.38,
+  "download_mib_s": 141.52,
+  "savings_pct": 49.22,
+  "recovery_s": 4.85,
+  "p95_range_ms": 18.07,
+  "expanded": {
+    "node1": 30,
+    "node2": 40,
+    "node3": 19,
+    "node4": 41
+  },
+  "checksum_repaired": true
+}
