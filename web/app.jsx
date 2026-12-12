@@ -18,9 +18,11 @@ async function api(path, body) {
   return r.json();
 }
 const size = (b) =>
-  b < 1048576
-    ? (b / 1024).toFixed(1) + " KiB"
-    : (b / 1048576).toFixed(1) + " MiB";
+  b < 1024
+    ? b + " B"
+    : b < 1048576
+      ? (b / 1024).toFixed(1) + " KiB"
+      : (b / 1048576).toFixed(1) + " MiB";
 const digest = async (blob) =>
   Array.from(
     new Uint8Array(

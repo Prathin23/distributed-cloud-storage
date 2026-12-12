@@ -3,7 +3,6 @@
 import argparse
 import hashlib
 import json
-import math
 import random
 import subprocess
 import time
@@ -76,7 +75,7 @@ def upload(data, interrupt=False):
 
 def main(n):
     assert 4 <= n <= 512
-    before = wait(lambda s: len(s["live"]) == 3)
+    wait(lambda s: len(s["live"]) == 3)
     size = call("cluster")["sizes"]
     seed = random.SystemRandom().getrandbits(64)
     data = random.Random(seed).randbytes(n * MIB)
@@ -148,9 +147,33 @@ def main(n):
     else:
         raise AssertionError("scrub did not restore original bytes")
     compose("up", "-d", "node4")
-    expanded = wait(
-        lambda s: len(s["live"]) == 4 and s["copies"]["node4"] > 0 and balanced(s)
+    # Verify the entire placement map, not just the first arrival on the new node.
+    nodes = [f"node{i}" for i in range(1, 5)]
+    known.add(hashlib.sha256(updated[-MIB:]).hexdigest())
+    ring = sorted(
+        (hashlib.sha256(f"{node}:{i}".encode()).hexdigest(), node)
+        for node in nodes
+        for i in range(128)
     )
+    expected = {node: set() for node in nodes}
+    for digest in known:
+        index = next((i for i, (token, _) in enumerate(ring) if token >= digest), 0)
+        owners = list(dict.fromkeys(node for _, node in ring[index:] + ring[:index]))[
+            :2
+        ]
+        for owner in owners:
+            expected[owner].add(digest)
+
+    def inspect(state):
+        if len(state["live"]) != 4 or not balanced(state):
+            return False
+        for node in nodes:
+            files = set(compose("exec", "-T", node, "ls", "/data").split())
+            if files & known != expected[node]:
+                return False
+        return True
+
+    expanded = wait(inspect)
     assert call(second) == updated
     result = dict(
         mib=n,
