@@ -21,7 +21,7 @@ def call(path, body=None, headers=None):
     req = Request(
         BASE + path,
         body,
-        headers or {},
+        headers or {"Content-Type": "application/octet-stream"},
         method="PUT" if isinstance(body, bytes) and headers is None else None,
     )
     with urlopen(req, timeout=120) as r:
