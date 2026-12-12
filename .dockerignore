@@ -1,0 +1,14 @@
+target/
+node_modules/
+dist/
+.env
+*.pyc
+__pycache__/
+.venv/
+.idea/
+.vscode/
+.DS_Store
+artifacts/
+web/node_modules
+web/dist
+.git

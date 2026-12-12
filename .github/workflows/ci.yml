@@ -1,0 +1,38 @@
+name: Storage verification
+on:
+  push:
+    paths-ignore: ['**.md','docs/**']
+  pull_request:
+    paths-ignore: ['**.md','docs/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B -ntp verify
+      - run: mkdir -p artifacts && pip install playwright==1.55.0
+      - run: docker compose up -d --build --wait --wait-timeout 240
+      - run: python benchmark.py --mib 64
+      - run: curl -fsS http://localhost:3100/api/dashboards/uid/harbor | jq -e '.dashboard.panels | length == 3'
+      - run: python browser_test.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verification
+          path: artifacts/
+          if-no-files-found: error
+      - if: failure()
+        run: docker compose --profile '*' logs --tail=75
+      - if: always()
+        run: docker compose --profile '*' down -v

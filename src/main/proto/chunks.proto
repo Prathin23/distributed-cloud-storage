@@ -1,0 +1,13 @@
+syntax = "proto3";
+package lab;
+option java_multiple_files = true;
+service Chunks {
+  rpc Ping (Key) returns (Ack);
+  rpc Write (Block) returns (Ack);
+  rpc Read (Key) returns (Block);
+  rpc Verify (Key) returns (Ack);
+  rpc Drop (Key) returns (Ack);
+}
+message Key { string hash = 1; }
+message Block { string hash = 1; bytes data = 2; }
+message Ack { bool ok = 1; }
